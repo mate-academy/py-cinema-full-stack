@@ -4,16 +4,30 @@
     <div class="container">
       <div v-for="order in response.results" class="order">
         <div class="created-info">
-          <div>Id: {{order.id}}.</div>
-          <div>Created at {{createdAt(order.created_at)}}</div>
+          <div>Id: {{ order.id }}.</div>
+          <div>Created at {{ createdAt(order.created_at) }}</div>
         </div>
-        <div  v-for="ticket in order.tickets" class="ticket">
-          <div class="movie-card" v-bind:style="{ 'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%), url(' + ticket.movie_session.movie_image + ')' }"></div>
+        <div v-for="ticket in order.tickets" class="ticket">
+          <div
+            class="movie-card"
+            v-bind:style="{
+              'background-image':
+                'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%), url(' +
+                ticket.movie_session.movie_image +
+                ')',
+            }"
+          ></div>
           <div class="ticket-info">
-            <div><span class="label">Movie:</span> {{ticket.movie_session.movie_title}}</div>
-            <div><span class="label">Show time:</span> {{showTime(ticket.movie_session.show_time)}}</div>
-            <div><span class="label">Row:</span> {{ticket.row}}</div>
-            <div><span class="label">Seat:</span> {{ticket.seat}}</div>
+            <div>
+              <span class="label">Movie:</span>
+              {{ ticket.movie_session.movie_title }}
+            </div>
+            <div>
+              <span class="label">Show time:</span>
+              {{ showTime(ticket.movie_session.show_time) }}
+            </div>
+            <div><span class="label">Row:</span> {{ ticket.row }}</div>
+            <div><span class="label">Seat:</span> {{ ticket.seat }}</div>
           </div>
         </div>
       </div>
@@ -21,15 +35,29 @@
     <div class="btn-container">
       <div
         @click="fetchPrevious"
-        :class="['move-btn previous', !response.previous && 'disabled']">
-        <svg width="20" height="20" viewbox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        :class="['move-btn previous', !response.previous && 'disabled']"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewbox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <use href="/assets/icons/left_arrow.svg#left"></use>
         </svg>
       </div>
       <div
         @click="fetchNext"
-        :class="['move-btn next', !response.next && 'disabled']">
-        <svg width="20" height="20" viewbox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        :class="['move-btn next', !response.next && 'disabled']"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewbox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <use href="/assets/icons/right_arrow.svg#right"></use>
         </svg>
       </div>
@@ -38,49 +66,55 @@
 </template>
 
 <script>
-import moment from 'moment';
+import moment from "moment";
 
 export default {
   data: () => ({
     active: false,
-    response: []
+    response: [],
   }),
   computed: {
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    hashHandler () {
-      this.active = Boolean(location.hash.match('my-orders$'));
+    hashHandler() {
+      this.active = Boolean(location.hash.match("my-orders$"));
     },
 
-    async fetchOrders () {
+    async fetchOrders() {
       try {
-        const { data: response } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/orders`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: response } = await this.axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/orders/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.response = response;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async fetchPrevious () {
+    async fetchPrevious() {
       try {
-        const { data: response } = await this.axios.get(this.response.previous, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: response } = await this.axios.get(
+          this.response.previous,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.response = response;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async fetchNext () {
+    async fetchNext() {
       try {
         const { data: response } = await this.axios.get(this.response.next, {
-          headers: { Authorization: `Bearer ${this.token}` }
+          headers: { Authorization: `Bearer ${this.token}` },
         });
         this.response = response;
       } catch (err) {
@@ -88,33 +122,33 @@ export default {
       }
     },
 
-    createdAt (time) {
-      return moment(time).format('YYYY/MM/DD h:mm');
+    createdAt(time) {
+      return moment(time).format("YYYY/MM/DD h:mm");
     },
 
-    showTime (time) {
-      return moment(time).format('YYYY/MM/DD h:mm');
-    }
+    showTime(time) {
+      return moment(time).format("YYYY/MM/DD h:mm");
+    },
   },
   watch: {
-    active (value) {
+    active(value) {
       if (!value) return;
       this.fetchOrders();
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
-  }
-
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
+  },
 };
 </script>
 
 <style scoped>
-.orders-container, .orders-container > * {
+.orders-container,
+.orders-container > * {
   display: flex;
   flex-direction: column;
   align-items: center;
