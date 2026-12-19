@@ -9,8 +9,12 @@
     <div class="genres">
       <div class="header">All Genres</div>
       <div class="container">
-        <div v-for="(genre, index) in genres" :key="genre.id" :class="index % 2 === 0 ? 'odd' : ''">
-          {{genre.name}}
+        <div
+          v-for="(genre, index) in genres"
+          :key="genre.id"
+          :class="index % 2 === 0 ? 'odd' : ''"
+        >
+          {{ genre.name }}
         </div>
       </div>
       <add-btn @click="createMode = !createMode"></add-btn>
@@ -19,96 +23,99 @@
 </template>
 
 <script>
-import axios from 'axios';
+import axios from "axios";
 
-import AddBtn from '../comps/AddBtn.vue';
-import InputItem from '../comps/InputItem.vue';
-import ActionButton from '../comps/ActionButton.vue';
+import AddBtn from "../comps/AddBtn.vue";
+import InputItem from "../comps/InputItem.vue";
+import ActionButton from "../comps/ActionButton.vue";
 export default {
   props: {
     isStaff: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data: () => ({
     active: false,
     genres: [],
     createMode: false,
-    name: ''
+    name: "",
   }),
   computed: {
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    async fetchGenres () {
+    async fetchGenres() {
       try {
-        const { data: genres } = await axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/genres`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: genres } = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/genres/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.genres = genres;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async addGenre () {
+    async addGenre() {
       try {
         const config = {
           headers: {
             Authorization: `Bearer ${this.token}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         };
 
         await axios.post(
-          `${import.meta.env.VITE_API_URL}/api/cinema/genres`,
+          `${import.meta.env.VITE_API_URL}/api/cinema/genres/`,
           {
-            name: this.name
+            name: this.name,
           },
-          config
+          config,
         );
 
         this.createMode = !this.createMode;
         this.fetchGenres();
 
-        this.name = '';
+        this.name = "";
       } catch (err) {
         console.error(err);
       }
     },
 
-    hashHandler () {
-      this.active = Boolean(location.hash.match('genres$'));
-    }
+    hashHandler() {
+      this.active = Boolean(location.hash.match("genres$"));
+    },
   },
   watch: {
-    active () {
+    active() {
       if (this.active) {
         this.fetchGenres();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
   },
   components: {
     AddBtn,
     InputItem,
-    ActionButton
-  }
-
+    ActionButton,
+  },
 };
 </script>
 
 <style scoped>
-.genres-container, .genres-container > * {
+.genres-container,
+.genres-container > * {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -152,5 +159,4 @@ export default {
 .container > .odd {
   background-color: var(--secondary-bg);
 }
-
 </style>

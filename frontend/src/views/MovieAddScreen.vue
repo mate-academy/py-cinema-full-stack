@@ -5,8 +5,16 @@
     <div class="container">
       <input-item label="Title" width="wide" v-model="title"></input-item>
       <input-item label="Duration" width="wide" v-model="duration"></input-item>
-      <custom-multiselect label="Actors" :options="actors" @option-selected="handleActorSelection"></custom-multiselect>
-      <custom-multiselect label="Genres" :options="genres" @option-selected="handleGenreSelection"></custom-multiselect>
+      <custom-multiselect
+        label="Actors"
+        :options="actors"
+        @option-selected="handleActorSelection"
+      ></custom-multiselect>
+      <custom-multiselect
+        label="Genres"
+        :options="genres"
+        @option-selected="handleGenreSelection"
+      ></custom-multiselect>
       <image-uploader @upload="handleImageUpload"></image-uploader>
       <div class="description">
         <div class="label">Description</div>
@@ -16,162 +24,182 @@
       </div>
     </div>
     <action-button
-    label="Submit"
-    @click="addMovie"
-    :disabled="!title || !duration || !description || !selectedActorIds.length || !selectedGenreIds.length"
+      label="Submit"
+      @click="addMovie"
+      :disabled="
+        !title ||
+        !duration ||
+        !description ||
+        !selectedActorIds.length ||
+        !selectedGenreIds.length
+      "
     ></action-button>
   </div>
 </template>
 
 <script>
-import ActionButton from '../comps/ActionButton.vue';
-import CustomMultiselect from '../comps/CustomMultiselect.vue';
-import InputItem from '../comps/InputItem.vue';
-import ImageUploader from '../comps/ImageUploader.vue';
+import ActionButton from "../comps/ActionButton.vue";
+import CustomMultiselect from "../comps/CustomMultiselect.vue";
+import InputItem from "../comps/InputItem.vue";
+import ImageUploader from "../comps/ImageUploader.vue";
 
-import axios from 'axios';
+import axios from "axios";
 
 export default {
   props: {
     isStaff: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data: () => ({
     active: false,
-    title: '',
-    duration: '',
-    description: '',
+    title: "",
+    duration: "",
+    description: "",
     actors: [],
     genres: [],
     selectedActorIds: [],
     selectedGenreIds: [],
-    image: null
+    image: null,
   }),
   computed: {
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    hashHandler () {
-      this.active = Boolean(location.hash.match('movies\\?add=true'));
+    hashHandler() {
+      this.active = Boolean(location.hash.match("movies\\?add=true"));
     },
 
-    async fetchActors () {
+    async fetchActors() {
       try {
-        const { data: actors } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/actors`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
-        this.actors = actors.map(({ id, first_name: firstName, last_name: lastName }) => {
-          return {
-            id,
-            name: `${firstName} ${lastName}`
-          };
-        }
-        ); ;
+        const { data: actors } = await this.axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/actors/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
+        this.actors = actors.map(
+          ({ id, first_name: firstName, last_name: lastName }) => {
+            return {
+              id,
+              name: `${firstName} ${lastName}`,
+            };
+          },
+        );
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async fetchGenres () {
+    async fetchGenres() {
       try {
-        const { data: genres } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/genres`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: genres } = await this.axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/genres/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.genres = genres;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async addMovie () {
+    async addMovie() {
       try {
         const headers = {
-          Authorization: `Bearer ${this.token}`
+          Authorization: `Bearer ${this.token}`,
         };
         const movieConfig = {
           headers: {
             ...headers,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         };
 
         const imageConfig = {
           headers: {
             ...headers,
-            'Content-Type': 'multipart/form-data'
-          }
+            "Content-Type": "multipart/form-data",
+          },
         };
 
         const { data: movie } = await axios.post(
-          `${import.meta.env.VITE_API_URL}/api/cinema/movies`,
+          `${import.meta.env.VITE_API_URL}/api/cinema/movies/`,
           {
             title: this.title,
             duration: Number(this.duration),
             description: this.description,
             actors: this.selectedActorIds,
-            genres: this.selectedGenreIds
+            genres: this.selectedGenreIds,
           },
-          movieConfig
+          movieConfig,
         );
 
         if (this.image) {
           const data = new FormData();
-          data.append('image', this.image);
-          await axios.post(`/api/cinema/movies-${movie.id}-upload-image`, data, imageConfig);
+          data.append("image", this.image);
+          await axios.post(
+            `${import.meta.env.VITE_API_URL}/api/cinema/movies/${movie.id}/upload-image/`,
+            data,
+            imageConfig,
+          );
         }
 
-        location.hash = '#/movies';
+        location.hash = "#/movies";
       } catch (err) {
         console.error(err);
       }
     },
 
-    handleActorSelection (id) {
+    handleActorSelection(id) {
       if (this.selectedActorIds.includes(id)) {
-        this.selectedActorIds = [...this.selectedActorIds.filter(actorId => actorId !== id)];
+        this.selectedActorIds = [
+          ...this.selectedActorIds.filter((actorId) => actorId !== id),
+        ];
       } else {
         this.selectedActorIds.push(id);
       }
     },
 
-    handleGenreSelection (id) {
+    handleGenreSelection(id) {
       if (this.selectedGenreIds.includes(id)) {
-        this.selectedGenreIds = [...this.selectedGenreIds.filter(genreId => genreId !== id)];
+        this.selectedGenreIds = [
+          ...this.selectedGenreIds.filter((genreId) => genreId !== id),
+        ];
       } else {
         this.selectedGenreIds.push(id);
       }
     },
 
-    handleImageUpload (file) {
+    handleImageUpload(file) {
       this.image = file;
-    }
+    },
   },
   watch: {
-    active () {
+    active() {
       if (this.active) {
         this.fetchActors();
         this.fetchGenres();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
   },
   components: {
     InputItem,
     CustomMultiselect,
     ActionButton,
-    ImageUploader
-  }
-
+    ImageUploader,
+  },
 };
 </script>
 
