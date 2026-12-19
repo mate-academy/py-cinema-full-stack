@@ -3,9 +3,9 @@
     <div class="label">Cinema Halls</div>
     <div class="hall-container">
       <div v-for="hall in halls" class="hall" :key="hall.id">
-        <div class="name">{{hall.name}}</div>
-        <div class="size">Size: {{hall.rows}} x {{hall.seats_in_row}}</div>
-        <div>Capacity: {{hall.capacity}}</div>
+        <div class="name">{{ hall.name }}</div>
+        <div class="size">Size: {{ hall.rows }} x {{ hall.seats_in_row }}</div>
+        <div>Capacity: {{ hall.capacity }}</div>
       </div>
     </div>
     <add-btn @click="handleHallCreate"></add-btn>
@@ -13,62 +13,65 @@
 </template>
 
 <script>
-import AddBtn from '../comps/AddBtn.vue';
+import AddBtn from "../comps/AddBtn.vue";
 
-import axios from 'axios';
+import axios from "axios";
 export default {
   props: {
     isStaff: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data: () => ({
     active: false,
-    halls: []
+    halls: [],
   }),
   computed: {
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    async fetchHalls () {
+    async fetchHalls() {
       try {
-        const { data: halls } = await axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/cinema_halls`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: halls } = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/cinema_halls/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.halls = halls;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    handleHallCreate () {
-      location.hash = '#/cinema-halls?add=true';
+    handleHallCreate() {
+      location.hash = "#/cinema-halls?add=true";
     },
 
-    hashHandler () {
-      this.active = Boolean(location.hash.match('cinema-halls$'));
-    }
+    hashHandler() {
+      this.active = Boolean(location.hash.match("cinema-halls$"));
+    },
   },
   watch: {
-    active () {
+    active() {
       if (this.active) {
         this.fetchHalls();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
   },
   components: {
-    AddBtn
-  }
+    AddBtn,
+  },
 };
 </script>
 

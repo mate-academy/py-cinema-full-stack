@@ -1,33 +1,45 @@
 <template>
-    <div v-if="active && isStaff" class="movie-session-container">
+  <div v-if="active && isStaff" class="movie-session-container">
     <div class="header">Add a movie session</div>
     <div class="note">Please fill in the fields in details</div>
     <div class="container">
-      <custom-select label="Movie" :options="movieOptions" @option-selected="handleMovieSelection"></custom-select>
-      <custom-select label="Cinema Hall" :options="cinemaHalls" @option-selected="handleHallSelection"></custom-select>
+      <custom-select
+        label="Movie"
+        :options="movieOptions"
+        @option-selected="handleMovieSelection"
+      ></custom-select>
+      <custom-select
+        label="Cinema Hall"
+        :options="cinemaHalls"
+        @option-selected="handleHallSelection"
+      ></custom-select>
       <div class="date-container">
         <date-picker v-model="date"></date-picker>
         <time-picker v-model="time"></time-picker>
       </div>
     </div>
-    <action-button label="Submit" @click="addMovieSession" :disabled="!selectedHallId || !selectedMovieId"></action-button>
+    <action-button
+      label="Submit"
+      @click="addMovieSession"
+      :disabled="!selectedHallId || !selectedMovieId"
+    ></action-button>
   </div>
 </template>
 
 <script>
-import axios from 'axios';
+import axios from "axios";
 
-import DatePicker from '../comps/DatePicker.vue';
-import ActionButton from '../comps/ActionButton.vue';
-import TimePicker from '../comps/TimePicker.vue';
-import CustomSelect from '../comps/CustomSelect.vue';
+import DatePicker from "../comps/DatePicker.vue";
+import ActionButton from "../comps/ActionButton.vue";
+import TimePicker from "../comps/TimePicker.vue";
+import CustomSelect from "../comps/CustomSelect.vue";
 
 export default {
   props: {
     isStaff: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data: () => ({
     active: false,
@@ -36,31 +48,34 @@ export default {
     date: new Date(),
     time: new Date(),
     selectedMovieId: null,
-    selectedHallId: null
+    selectedHallId: null,
   }),
   computed: {
-    movieOptions () {
-      return this.movies.map(movie => ({
+    movieOptions() {
+      return this.movies.map((movie) => ({
         name: movie.title,
-        id: movie.id
+        id: movie.id,
       }));
     },
 
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    hashHandler () {
-      this.active = Boolean(location.hash.match('movie-sessions\\?add=true'));
+    hashHandler() {
+      this.active = Boolean(location.hash.match("movie-sessions\\?add=true"));
     },
 
-    async fetchMovies () {
+    async fetchMovies() {
       try {
-        const { data: movies } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/movies`, {
-          headers: { Authorization: `Bearer ${this.token}` },
-          params: {}
-        });
+        const { data: movies } = await this.axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/movies/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+            params: {},
+          },
+        );
 
         this.movies = movies;
       } catch (err) {
@@ -68,12 +83,15 @@ export default {
       }
     },
 
-    async fetchCinemaHalls () {
+    async fetchCinemaHalls() {
       try {
-        const { data: cinemaHalls } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/cinema_halls`, {
-          headers: { Authorization: `Bearer ${this.token}` },
-          params: {}
-        });
+        const { data: cinemaHalls } = await this.axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/cinema_halls/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+            params: {},
+          },
+        );
 
         this.cinemaHalls = cinemaHalls;
       } catch (err) {
@@ -81,7 +99,7 @@ export default {
       }
     },
 
-    async addMovieSession () {
+    async addMovieSession() {
       const showTime = new Date(this.date);
       showTime.setHours(this.time.getHours());
       showTime.setMinutes(this.time.getMinutes());
@@ -90,56 +108,55 @@ export default {
         const config = {
           headers: {
             Authorization: `Bearer ${this.token}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         };
 
         await axios.post(
-          `${import.meta.env.VITE_API_URL}/api/cinema/movie_sessions`,
+          `${import.meta.env.VITE_API_URL}/api/cinema/movie_sessions/`,
           {
             movie: this.selectedMovieId,
             cinema_hall: this.selectedHallId,
-            show_time: showTime.toISOString()
+            show_time: showTime.toISOString(),
           },
-          config
+          config,
         );
 
-        location.hash = '#/movie-sessions';
+        location.hash = "#/movie-sessions";
       } catch (err) {
         console.error(err);
       }
     },
 
-    handleMovieSelection (movieId) {
+    handleMovieSelection(movieId) {
       this.selectedMovieId = movieId;
     },
 
-    handleHallSelection (hallId) {
+    handleHallSelection(hallId) {
       this.selectedHallId = hallId;
-    }
-
+    },
   },
   watch: {
-    active () {
+    active() {
       if (this.active) {
         this.fetchMovies();
         this.fetchCinemaHalls();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
   },
   components: {
     DatePicker,
     ActionButton,
     TimePicker,
-    CustomSelect
-  }
+    CustomSelect,
+  },
 };
 </script>
 
@@ -181,5 +198,4 @@ export default {
 .date-container > * {
   width: 255px;
 }
-
 </style>

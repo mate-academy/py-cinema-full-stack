@@ -4,16 +4,28 @@
       <div class="header">Add Actor</div>
       <div class="note">Please fill in the fields in details</div>
       <div class="input-container">
-        <input-item label="First name" width="wide" v-model="firstName"></input-item>
-        <input-item label="Last name" width="wide" v-model="lastName"></input-item>
+        <input-item
+          label="First name"
+          width="wide"
+          v-model="firstName"
+        ></input-item>
+        <input-item
+          label="Last name"
+          width="wide"
+          v-model="lastName"
+        ></input-item>
       </div>
       <action-button label="Submit" @click="addActor"></action-button>
     </div>
     <div class="actors">
       <div class="header">All Actors</div>
       <div class="container">
-        <div v-for="(actor, index) in actors" :key="actor.id" :class="index % 2 === 0 ? 'odd' : ''">
-          {{actor.first_name}} {{actor.last_name}}
+        <div
+          v-for="(actor, index) in actors"
+          :key="actor.id"
+          :class="index % 2 === 0 ? 'odd' : ''"
+        >
+          {{ actor.first_name }} {{ actor.last_name }}
         </div>
       </div>
       <add-btn @click="createMode = !createMode"></add-btn>
@@ -22,100 +34,103 @@
 </template>
 
 <script>
-import axios from 'axios';
+import axios from "axios";
 
-import AddBtn from '../comps/AddBtn.vue';
-import InputItem from '../comps/InputItem.vue';
-import ActionButton from '../comps/ActionButton.vue';
+import AddBtn from "../comps/AddBtn.vue";
+import InputItem from "../comps/InputItem.vue";
+import ActionButton from "../comps/ActionButton.vue";
 export default {
   props: {
     isStaff: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data: () => ({
     active: false,
     actors: [],
     createMode: false,
-    firstName: '',
-    lastName: ''
+    firstName: "",
+    lastName: "",
   }),
   computed: {
-    token () {
-      return localStorage.getItem('access');
-    }
+    token() {
+      return localStorage.getItem("access");
+    },
   },
   methods: {
-    async fetchActors () {
+    async fetchActors() {
       try {
-        const { data: actors } = await axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/actors`, {
-          headers: { Authorization: `Bearer ${this.token}` }
-        });
+        const { data: actors } = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cinema/actors/`,
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.actors = actors;
       } catch (err) {
         console.error(err.response.data);
       }
     },
 
-    async addActor () {
+    async addActor() {
       try {
         const config = {
           headers: {
             Authorization: `Bearer ${this.token}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         };
 
         await axios.post(
-          `${import.meta.env.VITE_API_URL}/api/cinema/actors`,
+          `${import.meta.env.VITE_API_URL}/api/cinema/actors/`,
           {
             first_name: this.firstName,
-            last_name: this.lastName
+            last_name: this.lastName,
           },
-          config
+          config,
         );
 
         this.createMode = !this.createMode;
         this.fetchActors();
 
-        this.firstName = '';
-        this.lastName = '';
+        this.firstName = "";
+        this.lastName = "";
       } catch (err) {
         console.error(err);
       }
     },
 
-    hashHandler () {
-      this.active = Boolean(location.hash.match('actors$'));
-    }
+    hashHandler() {
+      this.active = Boolean(location.hash.match("actors$"));
+    },
   },
   watch: {
-    active () {
+    active() {
       if (this.active) {
         this.fetchActors();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('hashchange', this.hashHandler);
+  mounted() {
+    window.addEventListener("hashchange", this.hashHandler);
     this.hashHandler();
   },
-  beforeDestroy () {
-    window.removeEventListener('hashchange', this.hashHandler);
+  beforeDestroy() {
+    window.removeEventListener("hashchange", this.hashHandler);
   },
 
   components: {
     AddBtn,
     InputItem,
-    ActionButton
-  }
-
+    ActionButton,
+  },
 };
 </script>
 
 <style scoped>
-.actor-container, .actor-container > * {
+.actor-container,
+.actor-container > * {
   display: flex;
   flex-direction: column;
   align-items: center;
