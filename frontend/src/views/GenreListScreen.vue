@@ -45,7 +45,7 @@ export default {
   methods: {
     async fetchGenres () {
       try {
-        const { data: genres } = await axios.get(`/api/cinema/genres`, {
+        const { data: genres } = await axios.get('/api/cinema/genres/', {
           headers: { Authorization: `Bearer ${this.token}` }
         });
         this.genres = genres;
@@ -64,7 +64,7 @@ export default {
         };
 
         await axios.post(
-          `/api/cinema/genres`,
+          '/api/cinema/genres/',
           {
             name: this.name
           },

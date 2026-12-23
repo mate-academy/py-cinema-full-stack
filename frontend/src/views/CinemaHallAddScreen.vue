@@ -52,7 +52,7 @@ export default {
         };
 
         await axios.post(
-          `/api/cinema/cinema_halls`,
+          '/api/cinema/cinema_halls/',
           {
             name: this.name,
             rows: Number(this.countRows),

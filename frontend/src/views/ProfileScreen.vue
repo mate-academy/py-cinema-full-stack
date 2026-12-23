@@ -5,7 +5,7 @@
       <input-item
         label="Email"
         v-model="email"
-        pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"
+        pattern="^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$"
         :initialValue="user.email"
       ></input-item>
       <password-input label="Password" v-model="password"></password-input>
@@ -68,7 +68,7 @@ export default {
       if (this.password) body.password = this.password;
 
       try {
-        const { data } = await this.axios.patch(`/api/user/me`, body, config);
+        const { data } = await this.axios.patch('/api/user/me/', body, config);
         this.success = !!data;
 
         this.email = '';
