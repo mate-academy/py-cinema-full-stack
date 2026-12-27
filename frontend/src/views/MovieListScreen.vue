@@ -150,6 +150,8 @@ export default {
   watch: {
     active () {
       if (this.active) {
+        this.selectedActorIds = [];
+        this.selectedGenreIds = [];
         this.fetchMovies();
       }
     }

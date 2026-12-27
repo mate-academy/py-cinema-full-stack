@@ -103,6 +103,7 @@ export default {
   watch: {
     active () {
       if (this.active) {
+        this.date = moment().format('YYYY-MM-DD');
         this.fetchMovieSessionsByDate();
       }
     }

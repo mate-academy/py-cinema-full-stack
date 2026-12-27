@@ -153,6 +153,12 @@ export default {
   watch: {
     active () {
       if (this.active) {
+        this.title = '';
+        this.duration = '';
+        this.description = '';
+        this.selectedActorIds = [];
+        this.selectedGenreIds = [];
+        this.image = null;
         this.fetchActors();
         this.fetchGenres();
       }

@@ -122,6 +122,10 @@ export default {
   watch: {
     active () {
       if (this.active) {
+        this.date = new Date();
+        this.time = new Date();
+        this.selectedMovieId = null;
+        this.selectedHallId = null;
         this.fetchMovies();
         this.fetchCinemaHalls();
       }

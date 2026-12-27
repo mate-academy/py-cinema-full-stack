@@ -29,8 +29,8 @@ export default {
   data: () => ({
     active: false,
     name: '',
-    countRows: 1,
-    countSeatsInRow: 1
+    countRows: '',
+    countSeatsInRow: ''
   }),
   computed: {
     token () {
@@ -67,6 +67,15 @@ export default {
       }
     }
 
+  },
+  watch: {
+    active () {
+      if (this.active) {
+        this.name = '';
+        this.countRows = '';
+        this.countSeatsInRow = '';
+      }
+    }
   },
   mounted () {
     window.addEventListener('hashchange', this.hashHandler);
