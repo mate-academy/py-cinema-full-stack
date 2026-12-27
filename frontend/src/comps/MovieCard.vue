@@ -2,7 +2,7 @@
   <div class="movie-card" v-bind:style="{ 'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%), url(' + image + ')' }" @click="$emit('click', id)">
     <div class="main-info">
       <span class="title">{{title}}</span>
-      <div class="detail" @click="$emit('click', id)" v-if="!times.length">
+      <div class="detail" @click="$emit('click', id)" v-if="!sessions.length">
         <svg width="24" height="24" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <use href="/assets/icons/detail.svg#detail"></use>
         </svg>
@@ -17,9 +17,9 @@
         <span class="label">Genres: </span>
         <span v-for="(genre, index) in genres" :key="index" class="item">{{genre}}</span>
       </div>
-      <div class="container" v-if="times.length">
+      <div class="container" v-if="sessions.length">
         <span class="label">Time: </span>
-        <span v-for="(time, index) in formattedTime" :key="index" class="item time" @click="$emit('open-details', id)">{{time}}</span>
+        <span v-for="session in sessions" :key="session.id" class="item time" @click="$emit('open-details', session.id)">{{formatTime(session.show_time)}}</span>
       </div>
     </div>
   </div>
@@ -49,14 +49,14 @@ export default {
       type: Array,
       default: () => []
     },
-    times: {
+    sessions: {
       type: Array,
       default: () => []
     }
   },
-  computed: {
-    formattedTime () {
-      return this.times.map(time => moment(time).format('HH:mm'));
+  methods: {
+    formatTime (time) {
+      return moment(time).format('HH:mm');
     }
   }
 

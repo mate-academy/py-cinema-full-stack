@@ -1,3 +1,7 @@
+.git
 venv/
 python-version
 .env
+frontend/
+backend/media/
+**/__pycache__

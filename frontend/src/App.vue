@@ -14,7 +14,7 @@
     <movie-session-add-screen v-if="user" :isStaff="user.is_staff"></movie-session-add-screen>
     <cinema-hall-add-screen v-if="user" :isStaff="user.is_staff"></cinema-hall-add-screen>
     <order-list-screen v-if="user"></order-list-screen>
-    <profile-screen v-if="user" :user="user"></profile-screen>
+    <profile-screen v-if="user" :user="user" @updated="fetchUser"></profile-screen>
     <app-footer v-if="user"></app-footer>
   </div>
 </template>
@@ -39,6 +39,8 @@ import OrderListScreen from './views/OrderListScreen.vue';
 import ProfileScreen from './views/ProfileScreen.vue';
 import SignUp from './views/SignUp.vue';
 
+const REFRESH_BEFORE_EXPIRY = 2 * 60 * 1e3;
+
 export default {
   data: () => ({
     expiresAt: null,
@@ -58,7 +60,7 @@ export default {
         return;
       }
 
-      this.refreshToken();
+      await this.refreshToken();
     },
 
     async handleLogIn () {
@@ -70,13 +72,14 @@ export default {
       localStorage.removeItem('access');
       localStorage.removeItem('refresh');
 
+      this.expiresAt = null;
       this.user = null;
     },
 
     async fetchUser () {
       const accessToken = localStorage.getItem('access');
       try {
-        const { data: user } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/user/me`,
+        const { data: user } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/user/me/`,
           { headers: { Authorization: `Bearer ${accessToken}` } });
 
         this.user = user;
@@ -87,7 +90,7 @@ export default {
 
     async refreshToken () {
       try {
-        const { data } = await this.axios.post(`${import.meta.env.VITE_API_URL}/api/user/token/refresh`, {
+        const { data } = await this.axios.post(`${import.meta.env.VITE_API_URL}/api/user/token/refresh/`, {
           refresh: localStorage.getItem('refresh')
         });
 
@@ -95,9 +98,10 @@ export default {
 
         localStorage.setItem('access', access);
         localStorage.setItem('refresh', refresh);
-        this.logIn();
+        await this.logIn();
       } catch (err) {
-        console.error(err.response.data);
+        console.error(err);
+        if (err.response?.status === 401) this.logOut();
       }
     }
   },
@@ -105,7 +109,7 @@ export default {
     this.logIn();
 
     setInterval(() => {
-      if (this.expiresAt && this.expiresAt * 1e3 > Date.now()) return;
+      if (!this.user || this.expiresAt * 1e3 - Date.now() > REFRESH_BEFORE_EXPIRY) return;
       this.refreshToken();
     }, 60 * 1e3);
   },

@@ -8,7 +8,7 @@
       <div class="selected-container">
         <span v-if="selectedOption">{{selectedOption.name}}</span>
       </div>
-      <div :class="['arrow', shownOptions && 'toggled']" @click="toggleOptions" @mousedown.prevent>
+      <div :class="['arrow', shownOptions && 'toggled']">
         <svg width="20" height="20" viewbox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
           <use href="/assets/icons/arrow.svg#arrow"></use>
         </svg>
@@ -58,7 +58,6 @@ export default {
         valueToEmit = option.id;
       }
 
-      this.toggleOptions();
       this.$emit('option-selected', valueToEmit);
     }
   },

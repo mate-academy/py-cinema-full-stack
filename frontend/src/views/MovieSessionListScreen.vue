@@ -3,12 +3,11 @@
     <date-picker @input="handleDateSelection"></date-picker>
     <div class="movie-container" v-if="movieSessions.length">
       <movie-card
-      v-for="(session, index) in movieSessionsGroupedByTime"
+      v-for="(session, index) in movieSessionsGroupedByMovie"
       :key="index"
-      :id="session.id"
       :title="session.movie_title"
       :image="session.movie_image"
-      :times="session.times"
+      :sessions="session.sessions"
       @open-details="handleMovieSessionDetails"></movie-card>
     </div>
     <div v-else class="no-sessions">No movie sessions for selected date.</div>
@@ -43,21 +42,19 @@ export default {
     date: moment(new Date()).format('YYYY-MM-DD')
   }),
   computed: {
-    movieSessionsGroupedByTime () {
-      return this.movieSessions.reduce((modifiedArr, item) => {
-        const movieIndex = modifiedArr.findIndex(session => session.movie_title === item.movie_title);
-        if (movieIndex > -1) {
-          modifiedArr[movieIndex].times.push(item.show_time);
+    movieSessionsGroupedByMovie () {
+      return this.movieSessions.reduce((movies, session) => {
+        const movie = movies.find(item => item.movie_title === session.movie_title);
+        if (movie) {
+          movie.sessions.push(session);
         } else {
-          const showTime = item.show_time;
-          delete item.show_time;
-          const modifiedItem = {
-            ...item,
-            times: [showTime]
-          };
-          modifiedArr.push(modifiedItem);
+          movies.push({
+            movie_title: session.movie_title,
+            movie_image: session.movie_image,
+            sessions: [session]
+          });
         }
-        return modifiedArr;
+        return movies;
       }, []);
     },
 
@@ -85,7 +82,7 @@ export default {
 
     async fetchMovieSessionsByDate () {
       try {
-        const { data: movieSessions } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/movie_sessions`, {
+        const { data: movieSessions } = await this.axios.get(`${import.meta.env.VITE_API_URL}/api/cinema/movie_sessions/`, {
           headers: { Authorization: `Bearer ${this.token}` },
           params: {
             date: this.date
@@ -106,6 +103,7 @@ export default {
   watch: {
     active () {
       if (this.active) {
+        this.date = moment().format('YYYY-MM-DD');
         this.fetchMovieSessionsByDate();
       }
     }
